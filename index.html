@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>...</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+  body { font-family: Arial, Helvetica, sans-serif; cursor: default; }
+
+  .phase { position: fixed; inset: 0; display: none; }
+  .phase.on { display: block; }
+
+  /* ---------- click to start ---------- */
+  #start { background: #fff; }
+  #startHint {
+    position: absolute; bottom: 24px; left: 0; right: 0;
+    text-align: center; color: #000; font-size: 13px;
+    letter-spacing: 1px; opacity: 0.55; animation: blink 2.4s infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 0.55; } 50% { opacity: 0.1; } }
+
+  /* ---------- white / tape label ---------- */
+  #white { background: #fff; }
+  #ciao {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: #000; font-weight: normal;
+    display: flex; flex-direction: column; align-items: center; gap: 18px;
+    opacity: 0; transition: opacity 1.6s ease;
+  }
+  #ciao .tape { font-size: 30px; letter-spacing: 3px; white-space: nowrap; }
+  #ciao .sub { font-size: 13px; letter-spacing: 7px; opacity: 0.5; white-space: nowrap; }
+  #ciao.show { opacity: 1; }
+
+  /* ---------- glitch / doll ---------- */
+  #doll { background: #000; }
+  #dollImg {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    max-width: 92vmin; max-height: 92vmin; opacity: 0;
+  }
+  #dollImg.settle { opacity: 1; animation: tapeFlicker 3.7s infinite; }
+  @keyframes tapeFlicker {
+    0%, 90%, 94%, 97%, 100% { opacity: 1; }
+    92% { opacity: 0.88; }
+    96% { opacity: 0.94; }
+  }
+  #dollImg.glitching { opacity: 1; animation: glitchAnim 0.9s steps(2, end) infinite; }
+  @keyframes glitchAnim {
+    0%   { clip-path: inset(0 0 0 0); transform: translate(-50%, -50%); filter: none; }
+    10%  { clip-path: inset(12% 0 64% 0); transform: translate(-53%, -48%); filter: invert(1); }
+    20%  { clip-path: inset(0 0 0 0); transform: translate(-48%, -52%); filter: none; }
+    30%  { clip-path: inset(55% 0 8% 0); transform: translate(-55%, -50%); filter: invert(1); }
+    40%  { clip-path: inset(0 0 0 0); transform: translate(-50%, -50%); filter: contrast(2); }
+    50%  { clip-path: inset(30% 0 40% 0); transform: translate(-45%, -55%); filter: invert(1); }
+    60%  { clip-path: inset(0 0 0 0); transform: translate(-52%, -47%); filter: none; }
+    70%  { clip-path: inset(70% 0 2% 0); transform: translate(-50%, -44%); filter: invert(1); }
+    80%  { clip-path: inset(0 0 0 0); transform: translate(-49%, -51%); filter: contrast(2.5); }
+    90%  { clip-path: inset(8% 0 80% 0); transform: translate(-56%, -50%); filter: invert(1); }
+    100% { clip-path: inset(0 0 0 0); transform: translate(-50%, -50%); filter: none; }
+  }
+
+  /* ---------- question ---------- */
+  #question {
+    position: absolute; top: 76%; left: 50%; transform: translate(-50%, -50%);
+    width: 86vw; text-align: center; display: none;
+  }
+  #question.on { display: block; }
+  #qText {
+    color: #fff; font-size: 21px; letter-spacing: 1.5px; line-height: 1.7;
+    min-height: 2.6em; text-shadow: 0 0 6px #000, 0 0 14px #000, 0 0 26px #000;
+  }
+  #qText .cursor { display: inline-block; width: 10px; animation: blink 1s infinite; }
+  #options { margin-top: 26px; display: none; }
+  #options.on { display: block; }
+  .opt {
+    display: inline-block; margin: 0 22px; padding: 8px 24px;
+    color: #fff; font-size: 19px; letter-spacing: 3px; background: #000;
+    border: 1px solid #444; cursor: pointer;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  .opt:hover { border-color: #fff; }
+  #monster {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: #fff; font-size: 26px; letter-spacing: 3px; text-align: center;
+    width: 86vw; display: none; animation: monsterFlicker 0.55s steps(1) infinite;
+  }
+  #monster.on { display: block; }
+  @keyframes monsterFlicker {
+    0%, 100% { opacity: 1; } 42% { opacity: 0.85; } 43% { opacity: 0.35; }
+    45% { opacity: 1; } 78% { opacity: 1; } 80% { opacity: 0.2; } 82% { opacity: 1; }
+  }
+
+  /* ---------- japanese flood ---------- */
+  #flood { background: #fff; }
+  #pathImg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; opacity: 0;
+  }
+  #monster2 {
+    position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%);
+    color: #000; font-size: 24px; letter-spacing: 2px; text-align: center;
+    width: 90vw; z-index: 5; opacity: 1; transition: opacity 1.2s ease;
+  }
+  #monster2.off { opacity: 0; }
+  #jpLayer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+  .jp {
+    position: absolute; color: #000; font-family: Arial, Helvetica, sans-serif;
+    white-space: nowrap; animation: jpFlicker 0.7s steps(1) infinite;
+  }
+  @keyframes jpFlicker {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.55; } 75% { opacity: 0.85; }
+  }
+
+  /* ---------- final ---------- */
+  #final { background: #000; }
+  #vaporImg {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    max-width: 92vmin; max-height: 92vmin;
+    animation: tapeFlicker 3.7s infinite;
+  }
+  #finalText {
+    position: absolute; top: 30px; left: 0; right: 0; text-align: center;
+    color: #fff; font-size: 18px; letter-spacing: 2px;
+    text-shadow: 0 0 4px #000, 0 0 10px #000; z-index: 6;
+  }
+  #finalHint {
+    position: absolute; bottom: 22px; left: 0; right: 0; text-align: center;
+    color: #fff; font-size: 12px; letter-spacing: 1px; opacity: 0.5;
+    z-index: 6; animation: blink 2.4s infinite; text-shadow: 0 0 6px #000;
+  }
+</style>
+</head>
+<body>
+
+  <!-- click gate -->
+  <div id="start" class="phase">
+    <div id="startHint">clicca</div>
+  </div>
+
+  <!-- white screen: tape label -->
+  <div id="white" class="phase">
+    <div id="ciao"><span class="tape">nastro 04 — monica</span><span class="sub">non riavvolgere</span></div>
+  </div>
+
+  <!-- glitch into doll -->
+  <div id="doll" class="phase">
+    <img id="dollImg" src="assets/img-doll.png" alt="">
+    <div id="question">
+      <div id="qText"></div>
+      <div id="options">
+        <button class="opt" data-a="si">si</button>
+        <button class="opt" data-a="no">no</button>
+      </div>
+    </div>
+    <div id="monster">non era un disegno. non è mai stato un disegno.</div>
+  </div>
+
+  <!-- japanese flood + path fade in -->
+  <div id="flood" class="phase">
+    <img id="pathImg" src="assets/img-path.png" alt="">
+    <div id="jpLayer"></div>
+    <div id="monster2">non era un disegno. non è mai stato un disegno.</div>
+  </div>
+
+  <!-- final vaporwave -->
+  <div id="final" class="phase">
+    <img id="vaporImg" src="assets/img-vapor.png" alt="">
+    <div id="finalText">sei tu il disegno, monica.</div>
+    <div id="finalHint">clicca</div>
+  </div>
+
+  <audio id="aCalm" src="assets/calm.mp3" loop preload="auto"></audio>
+  <audio id="aScare" src="assets/scare.mp3" preload="auto"></audio>
+  <audio id="aVapor" src="assets/vapor.mp3" loop preload="auto"></audio>
+
+<script>
+(function () {
+  var startEl = document.getElementById('start');
+  var startHint = document.getElementById('startHint');
+  var whiteEl = document.getElementById('white');
+  var ciaoEl = document.getElementById('ciao');
+  var dollEl = document.getElementById('doll');
+  var dollImg = document.getElementById('dollImg');
+  var questionEl = document.getElementById('question');
+  var qTextEl = document.getElementById('qText');
+  var optionsEl = document.getElementById('options');
+  var monsterEl = document.getElementById('monster');
+  var floodEl = document.getElementById('flood');
+  var pathImg = document.getElementById('pathImg');
+  var jpLayer = document.getElementById('jpLayer');
+  var monster2 = document.getElementById('monster2');
+  var finalEl = document.getElementById('final');
+  var finalText = document.getElementById('finalText');
+  var finalHint = document.getElementById('finalHint');
+  var aCalm = document.getElementById('aCalm');
+  var aScare = document.getElementById('aScare');
+  var aVapor = document.getElementById('aVapor');
+
+  var visited = false;
+  try { visited = localStorage.getItem('monica_done') === '1'; } catch (e) {}
+
+  function show(el) {
+    var all = document.querySelectorAll('.phase');
+    for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+    el.classList.add('on');
+  }
+
+  function play(audio) {
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+
+  /* ---------- final state (visited or reached) ---------- */
+  function showFinal(fromVisit) {
+    show(finalEl);
+    finalText.style.display = fromVisit ? 'block' : 'none';
+    try { localStorage.setItem('monica_done', '1'); } catch (e) {}
+    if (fromVisit) {
+      // audio needs a user gesture: image + text are visible, song starts on click
+      finalHint.style.display = 'block';
+      finalEl.addEventListener('click', function () {
+        if (!aVapor.paused) return;
+        var p = aVapor.play();
+        if (p && p.then) {
+          p.then(function () { finalHint.style.display = 'none'; }).catch(function () {});
+        } else {
+          finalHint.style.display = 'none';
+        }
+      });
+    } else {
+      finalHint.style.display = 'none';
+      play(aVapor);
+    }
+  }
+
+  /* ---------- japanese flood ---------- */
+  var JP = [
+    '\u7a7a\u306b\u898b\u3048\u307e\u3059\u304b\uff1f',
+    '\u898b\u306a\u3044\u3067\u304f\u3060\u3055\u3044',
+    '\u91cd\u5927\u306a\u7d50\u679c',
+    '\u5f8c\u623b\u308a\u306f\u3067\u304d\u306a\u3044',
+    '\u9003\u3052\u3089\u308c\u306a\u3044',
+    '\u3053\u3053\u306b\u3044\u308b',
+    '\u307e\u3060\u898b\u3066\u308b\u3088',
+    '\u3054\u3081\u3093\u306a\u3055\u3044',
+    '\u7d42\u308f\u3089\u306a\u3044',
+    '\u76ee\u3092\u9589\u3058\u306a\u3044\u3067',
+    '\u5f7c\u5973\u306f\u3082\u3046\u623b\u3089\u306a\u3044',
+    '\u4e0b\u3092\u898b\u306a\u3044\u3067',
+    '\u9759\u304b\u306b',
+    '\u3042\u306a\u305f\u306e\u756a',
+    '\u6df1\u3044',
+    '\u6c7a\u307e\u3063\u3066\u3044\u308b',
+    '\u30e2\u30f3\u30b9\u30bf\u30fc',
+    '\u305a\u3063\u3068\u3053\u3053\u306b\u3044\u305f',
+    '\u6b7b\u3092\u898b\u305f',
+    '\u6b8b\u696d',
+    '\u5db7\u304d\u623b\u3057\u7981\u6b62',
+    '\u30c6\u30fc\u30d704',
+    '\u30e2\u30cb\u30ab',
+    '\u3042\u306a\u305f\u3082\u6620\u3063\u3066\u3044\u308b',
+    '\u3053\u3053\u306b\u7a7a\u306f\u306a\u3044'
+  ];
+
+  var spawning = false;
+  function spawnJp() {
+    if (!spawning) return;
+    var n = document.createElement('span');
+    n.className = 'jp';
+    n.textContent = JP[Math.floor(Math.random() * JP.length)];
+    var big = Math.random() < 0.18;
+    n.style.left = (Math.random() * 88) + '%';
+    n.style.top = (Math.random() * 92) + '%';
+    n.style.fontSize = big ? (44 + Math.random() * 46) + 'px' : (13 + Math.random() * 26) + 'px';
+    n.style.opacity = (0.45 + Math.random() * 0.55).toFixed(2);
+    n.style.animationDuration = (0.3 + Math.random() * 0.9).toFixed(2) + 's';
+    jpLayer.appendChild(n);
+    while (jpLayer.childNodes.length > 220) jpLayer.removeChild(jpLayer.firstChild);
+  }
+
+  function startFlood() {
+    show(floodEl);
+    monster2.classList.remove('off');
+    spawning = true;
+    var spawnTimer = setInterval(spawnJp, 130);
+    // slow fade-in of the path image
+    setTimeout(function () {
+      pathImg.style.transition = 'opacity 14s linear';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { pathImg.style.opacity = '1'; });
+      });
+    }, 300);
+    setTimeout(function () {
+      monster2.classList.add('off');
+    }, 3500);
+    setTimeout(function () {
+      clearInterval(spawnTimer);
+      spawning = false;
+      stopAllAudio();
+      jpLayer.innerHTML = '';
+      showFinal(false);
+    }, 15400);
+  }
+
+  function stopAllAudio() {
+    try { aCalm.pause(); aScare.pause(); aVapor.pause(); } catch (e) {}
+  }
+
+  /* ---------- question ---------- */
+  var Q = 'ti piace il disegno..? era da tanto che... rispondi.';
+
+  function typeQuestion() {
+    questionEl.classList.add('on');
+    var i = 0;
+    var cursor = document.createElement('span');
+    cursor.className = 'cursor';
+    cursor.textContent = '\u00a0';
+    qTextEl.textContent = '';
+    qTextEl.appendChild(cursor);
+    function step() {
+      if (i >= Q.length) {
+        setTimeout(function () {
+          if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+          optionsEl.classList.add('on');
+        }, 600);
+        return;
+      }
+      var ch = Q.charAt(i);
+      qTextEl.insertBefore(document.createTextNode(ch), cursor);
+      i++;
+      var d = 95;
+      if (ch === '.' || ch === '?') d = 420;
+      else if (ch === ' ') d = 130;
+      setTimeout(step, d);
+    }
+    setTimeout(step, 900);
+  }
+
+  function startGlitch() {
+    show(dollEl);
+    dollImg.classList.add('glitching');
+    playGlitchFrames();
+    setTimeout(function () {
+      dollImg.classList.remove('glitching');
+      dollImg.classList.add('settle');
+      typeQuestion();
+    }, 1100);
+  }
+
+  // brief dark frames before the image locks in
+  function playGlitchFrames() {
+    var flashes = 0;
+    var t = setInterval(function () {
+      flashes++;
+      dollImg.style.visibility = (flashes % 3 === 0) ? 'hidden' : 'visible';
+      if (flashes > 10) { clearInterval(t); dollImg.style.visibility = 'visible'; }
+    }, 90);
+  }
+
+  function begin() {
+    show(whiteEl);
+    play(aCalm);
+    setTimeout(function () { ciaoEl.classList.add('show'); }, 400);
+    setTimeout(function () { ciaoEl.classList.remove('show'); }, 6400);
+    setTimeout(startGlitch, 7400);
+  }
+
+  function onChoose() {
+    // fade the calm theme out, hit with the scare sound
+    var fade = setInterval(function () {
+      aCalm.volume = Math.max(0, aCalm.volume - 0.12);
+      if (aCalm.volume <= 0.01) { clearInterval(fade); aCalm.pause(); }
+    }, 60);
+    play(aScare);
+    questionEl.classList.remove('on');
+    monsterEl.classList.add('on');
+    setTimeout(startFlood, 2600);
+  }
+
+  var opts = document.querySelectorAll('.opt');
+  for (var i = 0; i < opts.length; i++) {
+    opts[i].addEventListener('click', onChoose);
+  }
+
+  /* ---------- entry ---------- */
+  if (visited) {
+    finalText.textContent = 'sei tu il disegno, monica.';
+    showFinal(true);
+  } else {
+    show(startEl);
+    startEl.addEventListener('click', function once() {
+      startEl.removeEventListener('click', once);
+      begin();
+    });
+  }
+})();
+</script>
+</body>
+</html>

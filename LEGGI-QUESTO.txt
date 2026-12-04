@@ -1,0 +1,22 @@
+MONICA SITE — come metterlo su Vercel (2 minuti, senza installare nulla)
+
+1. Vai su https://vercel.com e crea un account gratuito (o entra con GitHub).
+2. Clicca "Add New..." → "Project".
+3. Nella schermata di import, trascina dentro la CARTELLA "monica-site"
+   (la cartella intera, quella che contiene index.html e la cartella assets).
+4. Non toccare nessuna impostazione: il sito e' statico, Vercel lo riconosce da solo.
+5. Clicca "Deploy". Dopo ~20 secondi avrai il link tipo:
+   https://monica-site-xxxx.vercel.app
+
+Alternative:
+- GitHub: carica la cartella su una repo, poi su vercel.com/new fai "Import Git Repository".
+  Ogni volta che modifichi il codice e fai push, Vercel ridistribuisce da solo.
+- Terminal: npm i -g vercel, poi dentro la cartella: vercel --prod
+
+Note:
+- Tutti i file (audio e immagini) sono gia' dentro "assets", i percorsi sono relativi:
+  funziona su qualsiasi dominio senza modifiche.
+- Il controllo "sei gia' passato dal rituale" usa il localStorage del browser:
+  ogni visitatore vive la sequenza completa la prima volta, e alle riaperture successive
+  vede solo l'immagine vaporwave, la canzone e il testo. Funziona uguale anche su Vercel.
+- Per riguardare l'intro su un browser: incognito o cancella i cookie/dati del sito.
